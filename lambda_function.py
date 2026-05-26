@@ -376,7 +376,14 @@ def _handle(event: dict, context) -> dict:
     incoming_secret = headers.get("x-webhook-secret")
 
     if WEBHOOK_SECRET and incoming_secret != WEBHOOK_SECRET:
-        logger.warning("Unauthorized request: missing or invalid X-Webhook-Secret")
+        logger.warning(
+            "Unauthorized request: header_present=%s incoming_len=%d expected_len=%d "
+            "header_names=%s",
+            incoming_secret is not None,
+            len(incoming_secret or ""),
+            len(WEBHOOK_SECRET),
+            sorted(headers.keys())
+        )
         return api_response(401, {
             "error": "Unauthorized",
             "hint": "Missing or invalid X-Webhook-Secret header"
